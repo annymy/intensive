@@ -1,0 +1,138 @@
+package ru.aston.hazova.hometask.dao;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import ru.aston.hazova.hometask.exception.DataAccessException;
+import ru.aston.hazova.hometask.model.User;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class UserDaoTest {
+    private  static UserDao userDao;
+
+    @BeforeAll
+    static void setUp(){
+        userDao = new UserDaoImpl();
+    }
+
+    @BeforeEach
+    void cleanDB(){
+        List <User> users = userDao.findAll();
+        for (User user:users){
+            userDao.delete(user);
+        }
+    }
+
+    @Test
+    @DisplayName("Создание нового юзера")
+    void whenInputValidData_thenUserCreated(){
+        User user = new User("Anna", "anna@gmail.com", 35);
+        userDao.save(user);
+        assertNotNull(user.getId(), "ID должен быть присвоен после сохранения");
+    }
+
+    @Test
+    @DisplayName("Мы можем найти юзера по ID")
+    void whenFindByValidId_thenWeCanTakeUsersData(){
+        User user = new User("Anna", "anna@gmail.com", 35);
+        userDao.save(user);
+
+        User found = userDao.findById(user.getId());
+
+        assertEquals(user.getName(), found.getName());
+        assertEquals(user.getEmail(), found.getEmail());
+        assertEquals(user.getAge(), found.getAge());
+    }
+
+    @Test
+    @DisplayName("Мы можем получить список всех пользователей нашей БД")
+    void whenFindAll_thenWeTakeListOfAllUsers(){
+        User user1 = new User("user1", "email1", 20);
+        User user2 = new User("user2", "email2", 20);
+        User user3 = new User("user3", "email3", 20);
+
+        userDao.save(user1);
+        userDao.save(user2);
+        userDao.save(user3);
+
+        List<User> users = userDao.findAll();
+
+        assertEquals(3, users.size());
+    }
+
+    @Test
+    @DisplayName("Мы можем обновить данные юзера")
+    void whenUpdateUser_thenUsersFieldsUpdated(){
+        User oldUser = new User("user1", "email1", 20);
+        userDao.save(oldUser);
+
+        oldUser.setName("newName");
+        oldUser.setEmail("newEmail");
+        oldUser.setAge(30);
+        userDao.update(oldUser);
+
+        User newUser = userDao.findById(oldUser.getId());
+
+        assertEquals("newName", newUser.getName());
+        assertEquals("newEmail", newUser.getEmail());
+        assertEquals(30, newUser.getAge());
+    }
+
+    @Test
+    @DisplayName("Мы можем удалять юзеров по ID")
+    void whenUserDeleted_thenDBCleanedIt(){
+        User user1 = new User("user1", "email1", 20);
+        User user2 = new User("user2", "email2", 20);
+        User user3 = new User("user3", "email3", 20);
+
+        userDao.save(user1);
+        userDao.save(user2);
+        userDao.save(user3);
+
+        long id = user2.getId();
+        long size = userDao.findAll().size();
+
+        userDao.delete(user2);
+
+        assertEquals(size-1, userDao.findAll().size());
+        assertNull(userDao.findById(id));
+    }
+
+    @Test
+    @DisplayName("Поле email должно быть уникальным")
+    void whenAddUserWithSameEmail_thenThrowsException(){
+        User user1 = new User("user1", "email1", 20);
+        userDao.save(user1);
+        User user2 = new User("user2", "email1", 20);
+
+        assertThrows(DataAccessException.class,
+                ()->userDao.save(user2));
+    }
+
+    @Test
+    @DisplayName("Если искать по несуществующему ID, то будет возвращено null")
+    void whenFindByIncorrectId_thenReturnsNull(){
+        User user1 = new User("user1", "email1", 20);
+        userDao.save(user1);
+        assertNull(userDao.findById(user1.getId()+1));
+    }
+
+    @Test
+    @DisplayName("NULL в имени недопустим")
+    void whenInputNullName_thenThrowsException(){
+        assertThrows(IllegalArgumentException.class,
+                ()->new User(null, "email", 30));
+    }
+
+    @Test
+    @DisplayName("NULL в email недопустим")
+    void whenInputNullEmail_thenThrowsException(){
+        assertThrows(IllegalArgumentException.class,
+                ()->new User("name", null, 30));
+    }
+}
