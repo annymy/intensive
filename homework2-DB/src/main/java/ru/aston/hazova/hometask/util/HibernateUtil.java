@@ -5,15 +5,19 @@ import org.hibernate.cfg.Configuration;
 
 
 public class HibernateUtil {
-    private static  final SessionFactory sessionFactory = buildSessionFactory();
+    private static SessionFactory sessionFactory;
 
-    private static SessionFactory buildSessionFactory() {
-        try {
-            return new Configuration().configure("/hibernate.cfg.xml").buildSessionFactory();
-        } catch (Throwable ex) {
+    static {
+        try{
+            sessionFactory = new Configuration().configure().buildSessionFactory();
+        } catch (Throwable ex){
             System.err.println("Initial SessionFactory creation failed." + ex);
             throw new ExceptionInInitializerError(ex);
         }
+    }
+
+    public static void setSessionFactory(SessionFactory factory){
+        sessionFactory = factory;
     }
 
     public static SessionFactory getSessionFactory() {
@@ -21,6 +25,8 @@ public class HibernateUtil {
     }
 
     public static void shutdown() {
-        getSessionFactory().close();
+        if(sessionFactory!=null) {
+            getSessionFactory().close();
+        }
     }
 }

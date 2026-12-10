@@ -24,6 +24,18 @@ public class ConsoleApp {
         userDao = new UserDaoImpl();
     }
 
+    public ConsoleApp(Scanner scanner, UserDao userDao){
+        this.menu = new Menu();
+        this.scanner = scanner;
+        this.userDao = userDao;
+    }
+
+    public ConsoleApp(Scanner scanner, UserDao userDao, Menu menu) {
+        this.scanner = scanner;
+        this.userDao = userDao;
+        this.menu = menu;
+    }
+
     public void run() {
         boolean running = true;
 
@@ -44,7 +56,7 @@ public class ConsoleApp {
         HibernateUtil.shutdown();
     }
 
-    private void operations(int answer) {
+    void operations(int answer) {
         switch (answer) {
             case 1 -> inputUser();
             case 2 -> outOneUser();
@@ -55,7 +67,7 @@ public class ConsoleApp {
         }
     }
 
-    private void inputUser() {
+    void inputUser() {
         System.out.println("Enter the name ...");
         String name = scanner.nextLine();
         while (name.trim().isEmpty()) {
@@ -87,7 +99,7 @@ public class ConsoleApp {
 
     }
 
-    private void outOneUser() {
+    void outOneUser() {
         long id = enterId();
 
         try {
@@ -104,7 +116,7 @@ public class ConsoleApp {
         }
     }
 
-    private void outAllUsers() {
+    void outAllUsers() {
         try {
             List<User> users = userDao.findAll();
             if (users.isEmpty()) {
@@ -120,7 +132,7 @@ public class ConsoleApp {
         }
     }
 
-    private void deleteOneUser() {
+    void deleteOneUser() {
         long id = enterId();
 
         try {
@@ -136,7 +148,7 @@ public class ConsoleApp {
         }
     }
 
-    private void updateUser() {
+    void updateUser() {
         long id = enterId();
 
         try {
