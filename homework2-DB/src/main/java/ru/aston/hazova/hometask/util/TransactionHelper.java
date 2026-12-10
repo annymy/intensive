@@ -34,6 +34,9 @@ public class TransactionHelper {
             logger.error("Hibernate Error", e);
             throw new DataAccessException("Hibernate Error: " + e.getMessage(), e);
         } catch (Exception e) {
+            if (transaction != null && transaction.isActive()) {
+                transaction.rollback();
+            }
             logger.error("An unexpected error occurred while executing a transaction.и", e);
             throw new RuntimeException("An unexpected error: " + e.getMessage(), e);
         }
