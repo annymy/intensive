@@ -44,10 +44,6 @@ public class User {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getName() {
         return name;
     }
@@ -64,7 +60,6 @@ public class User {
     }
 
     public void setEmail(String email) {
-
         if (email == null || email.trim().isEmpty()) {
             throw new IllegalArgumentException("Email не может быть пустым.");
         }
@@ -77,14 +72,6 @@ public class User {
 
     public void setAge(int age) {
         this.age = age;
-    }
-
-    public LocalDateTime getCreateAt() {
-        return createAt;
-    }
-
-    public void setCreateAt(LocalDateTime createAt) {
-        this.createAt = createAt;
     }
 
     @Override

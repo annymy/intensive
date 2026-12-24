@@ -2,6 +2,11 @@ package ru.aston.hazova.hometask.model;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class UserTest {
     @Test
     @DisplayName("Проверка создания пользователя с корректными данными")
-    void whenCreateUserWithValidData_thenUserCreated(){
+    void createUser_withValidData_createsUser(){
         User user = new User("Anna", "anna@mail.com", 31);
 
         assertEquals("Anna", user.getName());
@@ -17,37 +22,28 @@ public class UserTest {
         assertEquals(31, user.getAge());
     }
 
-    @Test
-    @DisplayName("Нельзя создать пользователя с пустым именем")
-    void whenCreateUserWithEmptyName_thenThrowsException(){
+    @ParameterizedTest
+    @DisplayName("Имя и почта не могут быть пустой, пробельной или null строкой")
+    @MethodSource("provideUsers")
+    void invalidData_CreateUser_ThrowsException(String name, String email, int age){
         assertThrows(IllegalArgumentException.class,
-                ()->new User("", "test", 10));
+                ()->new User(name, email, age));
     }
 
-    @Test
-    @DisplayName("Нельзя создать пользователя с пустым email")
-    void whenCreateUserWithEmptyEmail_thenThrowsException(){
-        assertThrows(IllegalArgumentException.class,
-                ()->new User("name", "", 10));
-    }
-
-    @Test
-    @DisplayName("Нельзя создать пользователя с именем из пробелов")
-    void whenCreateUserWithBlankName_thenThrowsException(){
-        assertThrows(IllegalArgumentException.class,
-                ()->new User("   ", "test", 10));
-    }
-
-    @Test
-    @DisplayName("Нельзя создать пользователя с email из пробелов")
-    void whenCreateUserWithBlankEmail_thenThrowsException(){
-        assertThrows(IllegalArgumentException.class,
-                ()->new User("name", "    ", 10));
+    static Stream<Arguments> provideUsers() {
+        return Stream.of(
+                Arguments.of("", "test", 10),
+                Arguments.of("name", "", 10),
+                Arguments.of("   ", "test", 10),
+                Arguments.of("name", "    ", 10),
+                Arguments.of(null, "test", 10),
+                Arguments.of("name", null, 10)
+        );
     }
 
     @Test
     @DisplayName("Нельзя менять имя на пустое")
-    void whenSetEmptyName_thenThrowsException(){
+    void setName_withEmptyValue_throwsException(){
         User user = new User("Anna", "anna@mail.com", 31);
         assertThrows(IllegalArgumentException.class,
                 ()->user.setName(""));
@@ -55,7 +51,7 @@ public class UserTest {
 
     @Test
     @DisplayName("Нельзя менять email на пустое")
-    void whenSetEmptyEmail_thenThrowsException(){
+    void setEmail_withEmptyValue_throwsException(){
         User user = new User("Anna", "anna@mail.com", 31);
         assertThrows(IllegalArgumentException.class,
                 ()->user.setEmail(""));
@@ -63,8 +59,9 @@ public class UserTest {
 
     @Test
     @DisplayName("Пробелы по краям обрезаются")
-    void whenSpaceInBeginOrEndName_thenTrim(){
+    void setName_trimsLeadingAndTrailingSpaces(){
         User user = new User("   Anna   ", "anna@mail.com", 31);
         assertEquals("Anna", user.getName());
     }
+
 }
