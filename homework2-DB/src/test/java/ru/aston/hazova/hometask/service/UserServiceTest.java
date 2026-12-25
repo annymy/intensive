@@ -6,8 +6,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.kafka.core.KafkaTemplate;
 import ru.aston.hazova.hometask.dto.UserDto;
 import ru.aston.hazova.hometask.dto.UserRequestDto;
+import ru.aston.hazova.hometask.event.UserEvent;
 import ru.aston.hazova.hometask.model.User;
 import ru.aston.hazova.hometask.repository.UserRepository;
 
@@ -25,6 +27,9 @@ public class UserServiceTest {
 
     @InjectMocks
     private UserService userService;
+
+    @Mock
+    private KafkaTemplate<String, UserEvent> kafkaTemplate;
 
     @Test
     @DisplayName("findAll returns List DTO")
@@ -117,7 +122,12 @@ public class UserServiceTest {
     @Test
     @DisplayName("Delete вызывает deleteById")
     void delete_callsDeleteById(){
+        User user = new User("Name", "mail", 10);
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         userService.delete(1L);
+
         verify(userRepository).deleteById(1L);
+        verify(kafkaTemplate).send(eq("user-events"), any(UserEvent.class));
     }
 }
